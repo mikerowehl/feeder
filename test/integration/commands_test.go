@@ -31,13 +31,15 @@ func executeCommand(t *testing.T, args ...string) (string, string, error) {
 	return stdoutBuf.String(), stderrBuf.String(), err
 }
 
-// Just make sure the help for each command outputs a Usage section
+// Just make sure the help for each registered command outputs a Usage section
 func TestIntegration_Help(t *testing.T) {
-	commands := []string{"add", "config", "daily", "delete", "export", "fetch", "import", "list", "mark", "read", "trim"}
+	subcommands := cmd.NewRootCommand(true).Commands()
+	require.NotEmpty(t, subcommands, "root command should have subcommands")
 
-	for _, cmd := range commands {
-		t.Run(cmd, func(t *testing.T) {
-			stdout, _, err := executeCommand(t, cmd, "--help")
+	for _, subcommand := range subcommands {
+		name := subcommand.Name()
+		t.Run(name, func(t *testing.T) {
+			stdout, _, err := executeCommand(t, name, "--help")
 			require.NoError(t, err)
 			assert.NotEmpty(t, stdout)
 			assert.Contains(t, stdout, "Usage:", "help should show usage")
